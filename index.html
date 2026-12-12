@@ -1,0 +1,356 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171039">
+<title>هواشناسی افغانستان</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;color:white;font-family:Tahoma,Arial,sans-serif;
+ background:radial-gradient(circle at top left,#56368a,transparent 40%),
+ radial-gradient(circle at bottom right,#124d80,transparent 40%),
+ linear-gradient(135deg,#100b2d,#171b50,#271044);
+ min-height:100vh;padding:15px
+}
+main{max-width:1050px;margin:auto}
+header{text-align:center;padding:20px 5px}
+h1{font-size:27px;color:#eee2ff}
+header p{color:#c9c4e9;font-size:13px}
+.clock{
+ font-size:39px;color:#4cff91;font-weight:bold;
+ direction:ltr;text-shadow:0 0 18px #4cff91;
+ margin:15px
+}
+.date{font-size:13px;color:#d7d1f5}
+.glass{
+ background:rgba(255,255,255,.09);
+ border:1px solid rgba(255,255,255,.18);
+ border-radius:22px;padding:18px;margin:14px 0;
+ backdrop-filter:blur(18px);
+ box-shadow:0 10px 30px #0003
+}
+h2{font-size:18px;color:#e5d7ff;margin-top:0}
+input,select{
+ width:100%;padding:14px;border-radius:12px;
+ border:1px solid #a78bfa;background:#201944;
+ color:white;font-size:15px;margin:7px 0
+}
+button{
+ padding:12px 20px;border:0;border-radius:12px;
+ background:linear-gradient(110deg,#8654e8,#267ee9);
+ color:white;font-size:15px;cursor:pointer
+}
+.hero{text-align:center;padding:20px}
+.city{font-size:23px}
+.icon{font-size:65px;margin:12px}
+.temp{font-size:62px;color:#8cecff;font-weight:bold}
+.description{color:#ddd5ff}
+.details{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:10px;margin-top:22px
+}
+.detail{
+ background:#ffffff12;border:1px solid #ffffff12;
+ border-radius:15px;padding:15px;text-align:center
+}
+.detail span{display:block;color:#c9c3e9;font-size:13px}
+.detail b{display:block;color:#8de9ff;font-size:19px;margin-top:9px}
+.forecast{
+ display:flex;gap:10px;overflow-x:auto;padding:8px 0
+}
+.forecast-card{
+ min-width:115px;background:#ffffff12;
+ padding:13px;border-radius:15px;text-align:center;
+ line-height:1.8
+}
+.provinces{
+ display:grid;grid-template-columns:repeat(2,1fr);gap:9px
+}
+.province{
+ background:#ffffff10;border:1px solid #ffffff20;
+ border-radius:13px;padding:13px;cursor:pointer;
+ text-align:center;font-size:14px
+}
+.province:active{background:#7651c5}
+.province small{display:block;color:#a9ffc9;margin-top:7px}
+footer{text-align:center;color:#d4c9ed;font-size:12px;line-height:2;padding:20px}
+a{text-decoration:none}
+#status{text-align:center;color:#9dffbd;font-size:13px;margin:10px}
+.language{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.language button{padding:9px 13px;font-size:12px}
+@media(min-width:650px){
+ .details{grid-template-columns:repeat(4,1fr)}
+ .provinces{grid-template-columns:repeat(4,1fr)}
+ .controls{display:grid;grid-template-columns:2fr 1fr}
+}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+ <div class="language">
+  <button onclick="setLang('fa')">🇮🇷 فارسی</button>
+  <button onclick="setLang('ps')">🇦🇫 پښتو</button>
+  <button onclick="setLang('en')">🇬🇧 English</button>
+ </div>
+ <h1 id="heading">🌤 هواشناسی افغانستان</h1>
+ <p>سامانه پیش‌بینی آب‌وهوای ۳۴ ولایت افغانستان</p>
+ <div class="clock" id="clock">00:00:00</div>
+ <div class="date" id="date"></div>
+</header>
+
+<section class="glass">
+ <h2>🔎 جستجوی ولایت و شهر</h2>
+ <div class="controls">
+  <input id="search" placeholder="نام ولایت را جستجو کنید..." oninput="filterCities()">
+  <select id="city" onchange="loadWeather()"></select>
+ </div>
+ <div id="status">در حال اتصال به سامانه هواشناسی...</div>
+</section>
+
+<section class="glass hero">
+ <div class="city" id="cityName">هرات</div>
+ <div class="icon" id="weatherIcon">🌤️</div>
+ <div class="temp" id="temp">--°</div>
+ <div class="description" id="description">در حال دریافت وضعیت هوا</div>
+
+ <div class="details">
+  <div class="detail"><span>🌡 احساس دما</span><b id="feels">--</b></div>
+  <div class="detail"><span>💧 رطوبت</span><b id="humidity">--</b></div>
+  <div class="detail"><span>🌧 بارندگی</span><b id="rain">--</b></div>
+  <div class="detail"><span>💨 سرعت باد</span><b id="wind">--</b></div>
+  <div class="detail"><span>☁️ احتمال باران</span><b id="chance">--</b></div>
+  <div class="detail"><span>❄️ برف</span><b id="snow">--</b></div>
+  <div class="detail"><span>🌅 طلوع آفتاب</span><b id="sunrise">--</b></div>
+  <div class="detail"><span>🌇 غروب آفتاب</span><b id="sunset">--</b></div>
+ </div>
+</section>
+
+<section class="glass">
+ <h2>🕒 پیش‌بینی ساعتی</h2>
+ <div class="forecast" id="hourly">
+  <div>در حال دریافت...</div>
+ </div>
+</section>
+
+<section class="glass">
+ <h2>📅 پیش‌بینی ۷ روز آینده</h2>
+ <div class="forecast" id="daily">
+  <div>در حال دریافت...</div>
+ </div>
+</section>
+
+<section class="glass">
+ <h2>🇦🇫 وضعیت آب‌وهوای ولایت‌ها</h2>
+ <div class="provinces" id="provinces"></div>
+</section>
+
+<section class="glass" style="text-align:center">
+ <h2>پشتیبانی</h2>
+ <p>برای ارتباط و پشتیبانی از طریق تلگرام پیام بدهید.</p>
+ <a href="https://t.me/ariasltani" target="_blank">
+  <button>✈️ پشتیبانی تلگرام</button>
+ </a>
+</section>
+
+<footer>
+ این پنل تعلق به آریا سلطانی میباشد؛
+ هرگونه کپی برداری بدون اجازه پیگیری قانونی دارد.
+</footer>
+</main>
+
+<script>
+const cities=[
+["کابل",34.5553,69.2075],
+["هرات",34.3529,62.2040],
+["قندهار",31.6289,65.7372],
+["بلخ",36.7069,67.1122],
+["ننگرهار",34.4342,70.4478],
+["کندز",36.7286,68.8681],
+["بغلان",36.1307,68.7083],
+["بدخشان",36.7286,70.8110],
+["تخار",36.7360,69.5345],
+["سمنگان",36.3156,67.9642],
+["سرپل",36.2154,65.9325],
+["جوزجان",36.6676,65.7529],
+["فاریاب",36.7090,64.8650],
+["بادغیس",34.9990,63.1280],
+["غور",34.5210,65.2500],
+["فراه",32.3745,62.1164],
+["نیمروز",30.9610,61.8600],
+["هلمند",31.5938,64.3716],
+["ارزگان",32.6290,65.8780],
+["زابل",32.1120,66.8860],
+["غزنی",33.5539,68.4269],
+["پکتیا",33.5974,69.2259],
+["پکتیکا",33.0000,69.5000],
+["خوست",33.3395,69.9204],
+["لوگر",33.9990,69.0270],
+["میدان وردک",34.3500,68.0000],
+["پروان",35.0000,69.0000],
+["کاپیسا",35.0000,69.7000],
+["پنجشیر",35.4000,69.8000],
+["لغمان",34.6710,70.2090],
+["کنر",34.8500,71.1000],
+["نورستان",35.3000,70.9000],
+["دایکندی",33.7500,66.2000],
+["بامیان",34.8216,67.8273]
+];
+
+const $=id=>document.getElementById(id);
+const select=$("city");
+
+cities.forEach((c,i)=>{
+ let op=document.createElement("option");
+ op.value=i;op.textContent=c[0];
+ select.appendChild(op);
+
+ let div=document.createElement("div");
+ div.className="province";
+ div.innerHTML="🇦🇫 "+c[0]+"<small id='state"+i+"'>برای مشاهده کلیک کنید</small>";
+ div.onclick=()=>{select.value=i;loadWeather();window.scrollTo({top:0,behavior:"smooth"})};
+ $("provinces").appendChild(div);
+});
+
+select.value=1;
+
+function filterCities(){
+ let q=$("search").value.trim();
+ [...$("provinces").children].forEach((el,i)=>{
+  el.style.display=cities[i][0].includes(q)?"block":"none";
+ });
+ [...select.options].forEach((o,i)=>{
+  o.hidden=!cities[i][0].includes(q);
+ });
+}
+
+function clock(){
+ let now=new Date();
+ $("clock").textContent=new Intl.DateTimeFormat("en-GB",{
+  timeZone:"Asia/Kabul",hour:"2-digit",minute:"2-digit",
+  second:"2-digit",hour12:false
+ }).format(now);
+ $("date").textContent=new Intl.DateTimeFormat("fa-AF",{
+  timeZone:"Asia/Kabul",weekday:"long",year:"numeric",
+  month:"long",day:"numeric"
+ }).format(now);
+}
+clock();setInterval(clock,1000);
+
+function weather(code){
+ if(code===0)return ["☀️","آفتابی"];
+ if(code<=2)return ["🌤️","کمی ابری"];
+ if(code===3)return ["☁️","ابری"];
+ if(code<=48)return ["🌫️","مه‌آلود"];
+ if(code<=57)return ["🌦️","بارش نم‌نم"];
+ if(code<=67)return ["🌧️","بارانی"];
+ if(code<=77)return ["❄️","برفی"];
+ if(code<=82)return ["🌧️","رگبار باران"];
+ if(code<=86)return ["🌨️","بارش برف"];
+ return ["⛈️","رعدوبرق"];
+}
+
+async function getData(c){
+ const url="https://api.open-meteo.com/v1/forecast?latitude="+c[1]+
+ "&longitude="+c[2]+
+ "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,snowfall,weather_code,wind_speed_10m"+
+ "&hourly=temperature_2m,precipitation_probability,wind_speed_10m,weather_code"+
+ "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset"+
+ "&timezone=Asia%2FKabul&forecast_days=7";
+ const r=await fetch(url);
+ if(!r.ok)throw Error("Weather unavailable");
+ return await r.json();
+}
+
+async function loadWeather(){
+ let c=cities[Number(select.value)];
+ if(!c)return;
+ $("cityName").textContent=c[0];
+ $("status").textContent="در حال دریافت اطلاعات واقعی "+c[0]+"...";
+ $("temp").textContent="--°";
+
+ try{
+  let d=await getData(c);
+  let x=d.current;
+  let w=weather(x.weather_code);
+
+  $("weatherIcon").textContent=w[0];
+  $("description").textContent=w[1];
+  $("temp").textContent=Math.round(x.temperature_2m)+"°";
+  $("feels").textContent=Math.round(x.apparent_temperature)+"°";
+  $("humidity").textContent=x.relative_humidity_2m+"٪";
+  $("rain").textContent=x.precipitation+" mm";
+  $("wind").textContent=x.wind_speed_10m+" km/h";
+  $("snow").textContent=x.snowfall+" mm";
+  $("chance").textContent=d.daily.precipitation_probability_max[0]+"٪";
+  $("sunrise").textContent=d.daily.sunrise[0].slice(11,16);
+  $("sunset").textContent=d.daily.sunset[0].slice(11,16);
+  $("status").textContent="اطلاعات زنده دریافت شد ✓";
+
+  let h=d.hourly;
+  let start=h.time.findIndex(t=>t>=x.time);
+  if(start<0)start=0;
+  $("hourly").innerHTML="";
+  for(let i=start;i<Math.min(start+12,h.time.length);i++){
+   let a=weather(h.weather_code[i]);
+   $("hourly").innerHTML+=
+   `<div class="forecast-card">
+    ${h.time[i].slice(11,16)}
+    <p>${a[0]}</p>
+    <b>${Math.round(h.temperature_2m[i])}°</b>
+    <p>🌧 ${h.precipitation_probability[i]}٪</p>
+    <p>💨 ${h.wind_speed_10m[i]} km/h</p>
+   </div>`;
+  }
+
+  let day=d.daily;
+  $("daily").innerHTML="";
+  for(let i=0;i<day.time.length;i++){
+   let a=weather(day.weather_code[i]);
+   let date=new Date(day.time[i]+"T12:00:00").toLocaleDateString("fa-AF",{
+    weekday:"long",timeZone:"Asia/Kabul"
+   });
+   $("daily").innerHTML+=
+   `<div class="forecast-card">
+    ${date}<p>${a[0]}</p>
+    <b>${Math.round(day.temperature_2m_max[i])}°</b>
+    <p>کمینه ${Math.round(day.temperature_2m_min[i])}°</p>
+    <p>🌧 ${day.precipitation_probability_max[i]}٪</p>
+   </div>`;
+  }
+ }catch(e){
+  $("status").textContent="اتصال برقرار نشد؛ اینترنت را بررسی کنید.";
+ }
+}
+
+async function provinceStatus(){
+ for(let i=0;i<cities.length;i++){
+  try{
+   let d=await getData(cities[i]);
+   let w=weather(d.current.weather_code);
+   $("state"+i).textContent=w[0]+" "+w[1]+" | "+Math.round(d.current.temperature_2m)+"°";
+  }catch(e){
+   $("state"+i).textContent="برای مشاهده کلیک کنید";
+  }
+ }
+}
+
+function setLang(lang){
+ if(lang==="en"){
+  $("heading").textContent="🌤 Afghanistan Weather";
+ }else if(lang==="ps"){
+  $("heading").textContent="🌤 د افغانستان د هوا پېژندنه";
+ }else{
+  $("heading").textContent="🌤 هواشناسی افغانستان";
+ }
+}
+
+loadWeather();
+provinceStatus();
+</script>
+</body>
+</html>
